@@ -28,6 +28,7 @@
 ### 2.2 Prompt Estructurado
 ```text
 [Pega aquí el prompt formal que redactaste para la IA]
+
 ```
 
 ---
@@ -35,6 +36,66 @@
 ## 3. Código Devuelto por el Modelo
 ```python
 # Código devuelto por el LLM
+from fastapi import FastAPI, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, EmailStr, Field
+
+app = FastAPI(
+    title="API Diagnóstico HTTP - Sesión 01",
+    version="1.0.0",
+)
+
+# --- Esquemas Pydantic (DTOs) ---
+class RegistroEntrada(BaseModel):
+    nombre: str = Field(..., min_length=3, max_length=80, description="Nombre completo")
+    matricula: str = Field(..., pattern=r"^[A-Z0-9]{8,10}$", description="No. de Control")
+    correo: EmailStr
+
+class RegistroSalida(BaseModel):
+    mensaje: str
+    datos: RegistroEntrada
+
+# --- Manejadores de Errores Semánticos ---
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    # Distingue JSON sintácticamente inválido (400) de errores de tipo/regla (422)
+    for error in exc.errors():
+        if error.get("type") == "json_invalid":
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"error": "JSON malformado en el cuerpo de la petición"},
+            )
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={"error": "Error de validación en los campos", "detalles": exc.errors()},
+    )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    # Evita filtrar trazas internas (stack traces) en errores no controlados
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"error": "Error interno controlado del servidor"},
+    )
+
+# --- Endpoint POST ---
+@app.post(
+    "/api/v1/registros",
+    response_model=RegistroSalida,
+    status_code=status.HTTP_201_CREATED,
+)
+async def crear_registro(payload: RegistroEntrada):
+    if payload.matricula == "00000000":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La matrícula reservada no puede registrarse.",
+        )
+
+    return RegistroSalida(
+        mensaje="Registro procesado correctamente",
+        datos=payload,
+    )
 ```
 
 ---
