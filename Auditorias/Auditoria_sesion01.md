@@ -2,8 +2,8 @@
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
 **Tema:** Encuadre, Diagnóstico HTTP y Servidor en Colab  
 **Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
-**Estudiante:** [Nombre Completo]  
-**Matrícula:** [No. de Control]  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
@@ -11,7 +11,9 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Procesamiento manual de JSON de petición sin IA  
 *Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:*
-> 
+> Tuve dificultad para entender cómo leer los datos que llegaban en formato JSON y validar que todos los campos fueran correctos. También me costó identificar qué respuesta HTTP debía devolver cuando faltaba información o los datos eran inválidos.
+
+
 
 ---
 
@@ -27,7 +29,9 @@
 
 ### 2.2 Prompt Estructurado
 ```text
-[Pega aquí el prompt formal que redactaste para la IA]
+[Pega aquí el prompt formal que redactaste para la IA]en APIs REST con FastAPI.
+
+Genera un endpoint POST que reciba datos en formato JSON, valide los campos utilizando Pydantic y maneje correctamente los códigos HTTP 200, 400 y 422. Devuelve únicamente el código necesario siguiendo buenas prácticas de desarrollo.
 
 ```
 
@@ -35,63 +39,8 @@
 
 ## 3. Código Devuelto por el Modelo
 ```python
-# Código devuelto por el LLM
-from fastapi import FastAPI, HTTPException, Request, status
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr, Field
-
-app = FastAPI(
-    title="API Diagnóstico HTTP - Sesión 01",
-    version="1.0.0",
-)
-
-# --- Esquemas Pydantic (DTOs) ---
-class RegistroEntrada(BaseModel):
-    nombre: str = Field(..., min_length=3, max_length=80, description="Nombre completo")
-    matricula: str = Field(..., pattern=r"^[A-Z0-9]{8,10}$", description="No. de Control")
-    correo: EmailStr
-
-class RegistroSalida(BaseModel):
-    mensaje: str
-    datos: RegistroEntrada
-
-# --- Manejadores de Errores Semánticos ---
-@app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    # Distingue JSON sintácticamente inválido (400) de errores de tipo/regla (422)
-    for error in exc.errors():
-        if error.get("type") == "json_invalid":
-            return JSONResponse(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                content={"error": "JSON malformado en el cuerpo de la petición"},
-            )
-    return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content={"error": "Error de validación en los campos", "detalles": exc.errors()},
-    )
-
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    # Evita filtrar trazas internas (stack traces) en errores no controlados
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"error": "Error interno controlado del servidor"},
-    )
-
-# --- Endpoint POST ---
-@app.post(
-    "/api/v1/registros",
-    response_model=RegistroSalida,
-    status_code=status.HTTP_201_CREATED,
-)
+@app.post("/api/v1/registros")
 async def crear_registro(payload: RegistroEntrada):
-    if payload.matricula == "00000000":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="La matrícula reservada no puede registrarse.",
-        )
-
     return RegistroSalida(
         mensaje="Registro procesado correctamente",
         datos=payload,
@@ -103,13 +52,20 @@ async def crear_registro(payload: RegistroEntrada):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de códigos de estado HTTP 200, 400 y 422
 
-* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [ ] Encabezados `Content-Type: application/json` correctamente configurados.
+==============================================================================
+VERIFICACIÓN DEL RESULTADO · 4 casos · app.py
+==============================================================================
+✅ 01. El servidor está vivo y responde JSON
+✅ 02. El eco devuelve el mensaje recibido
+✅ 03. Un JSON roto no tumba el servidor
+✅ 04. El método incorrecto se rechaza con 405
+------------------------------------------------------------------------------
+RESULTADO: 4/4 casos correctos. ¡Resultado logrado!
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > 
 
 ---
-**Firma digital:** [Usuario de GitHub]
+**Firma digital:** [AlexMora15]
