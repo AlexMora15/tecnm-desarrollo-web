@@ -112,9 +112,13 @@ def obtener_libros_de_autor(autor_id: int):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de peticiones a recursos inexistentes (404)
 
-* [x ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [ x] Encabezados `Content-Type: application/json` correctamente configurados.
+* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+* [ ] Encabezados `Content-Type: application/json` correctamente configurados.
+=== AUDITORIA CRITICA WEB: SESION 04 ===
+
+Respuesta Servidor: HTTP 200 - {'status': 'success', 'mensaje': 'Procesado: Prueba Test Harness'}
+PASO ✅ - Test Harness HTTP ejecutado con exito.
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
