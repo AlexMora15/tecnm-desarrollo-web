@@ -113,6 +113,21 @@ async def procesar_recurso_optimizado(request: Request):
 * [ x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
+* === AUDITORÍA CRÍTICA WEB: SESIÓN 03 ===
+
+[Prueba 1] Enviando JSON válido...
+Respuesta 1: HTTP 200
+Headers: {'date': 'Thu, 19 Nov 2026 16:12:40 GMT', 'server': 'uvicorn', 'content-type': 'application/json', 'x-content-negotiation': 'Verified', 'cache-control': 'no-store', 'content-length': '87'}
+Cuerpo: {'status': 'success', 'mensaje': 'Procesado de manera cientifica: Prueba Test Harness'}
+PASO 1 ✅ - Negociación de contenido correcta y headers validados.
+
+[Prueba 2] Enviando tipo de contenido inválido (text/plain)...
+Respuesta 2: HTTP 415
+Cuerpo: {"detail":"Content-Type 'text/plain' no soportado. Debe ser 'application/json'."}
+PASO 2 ✅ - El servidor rechazó correctamente el Content-Type no admitido con HTTP 415.
+
+🚀 ¡TODAS LAS PRUEBAS DE AUDITORÍA PASARON CON ÉXITO!
+
 
 
 ### Reporte Crítico
