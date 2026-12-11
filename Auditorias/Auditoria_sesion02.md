@@ -105,9 +105,16 @@ def borrar_recurso():
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de métodos no permitidos (HTTP 405)
 
-* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [ ] Encabezados `Content-Type: application/json` correctamente configurados.
+
+=== AUDITORIA CRITICA WEB: SESION 02 ===
+
+POST /api/recurso: HTTP 200 - {'status': 'success', 'metodo': 'POST', 'mensaje': 'Procesado: Prueba Test Harness'}
+GET /api/recurso:  HTTP 200 - {'status': 'success', 'metodo': 'GET', 'recurso': {'dato': 'Prueba Test Harness'}}
+DELETE /api/recurso: HTTP 200 - {'status': 'success', 'metodo': 'DELETE', 'mensaje': 'Recurso eliminado'}
+PATCH /api/recurso: HTTP 405 - {'detail': 'Metodo PATCH no permitido'}
+
+PASO ✅ - ¡Todas las pruebas del Test Harness (incluyendo HTTP 405) pasaron con éxito!
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
