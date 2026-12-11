@@ -72,9 +72,28 @@ def procesar_recurso_ia(
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de desbordamiento de cadenas y números negativos
 
-* [ x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [x ] Encabezados `Content-Type: application/json` correctamente configurados.
+* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+* [] Encabezados `Content-Type: application/json` correctamente configurados.
+* === INICIANDO AUDITORÍA DETALLADA (FASE 3) ===
+
+1. Probando caso de éxito...
+   Status: 200 | Response: {'status': 'success', 'mensaje': 'Procesado: Prueba Correcta', 'edad': 25}
+
+2. Probando desbordamiento de cadena (texto de 60 caracteres)...
+   Status: 400 | Response: {'detail': "El campo 'dato' debe tener entre 3 y 50 caracteres"}
+
+3. Probando longitud insuficiente de cadena (texto de 2 caracteres)...
+   Status: 400 | Response: {'detail': "El campo 'dato' debe tener entre 3 y 50 caracteres"}
+
+4. Probando valor límite e inválido de edad (edad = -5)...
+   Status: 400 | Response: {'detail': "El campo 'edad' debe ser mayor o igual a 18 (no se permiten menores ni negativos)"}
+
+5. Probando tipos incorrectos para forzar error semántico de FastAPI (HTTP 422)...
+   Status: 422 | Response: {'detail': [{'type': 'int_parsing', 'loc': ['body', 'edad'], 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'NoSoyUnNumero'}]}
+
+✅ ¡Todas las pruebas críticas de la Fase 3 del Auditor han pasado exitosamente sin errores 500!
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
