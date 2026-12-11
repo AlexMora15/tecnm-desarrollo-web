@@ -78,6 +78,15 @@ def procesar_recurso(payload: RecursoSchema):
 * [x ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
+* === AUDITORIA CRITICA WEB: SESION 05 ===
+
+Respuesta exitosa: HTTP 200 - {'status': 'success', 'mensaje': 'Procesado: Prueba Test Harness', 'cantidad': 5}
+Respuesta error validación: HTTP 422 - {'detail': "El campo 'dato' debe ser una cadena (str) no vacía"}
+
+PASO ✅ - Test Harness HTTP ejecutado con éxito total.
+/content/app_artesano.py:37: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+  dto = ManualDTO(body)
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
