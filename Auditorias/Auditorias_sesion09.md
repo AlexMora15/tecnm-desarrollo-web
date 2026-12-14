@@ -10,7 +10,7 @@
 
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Middleware manual de tiempo de respuesta (X-Process-Time)  
-*Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:*
+*Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:* 
 >.Al hacerlo a mano sin middleware global, tendrías que medir el tiempo con time.time(), sacar la IP y el User-Agent, e inyectar el header X-Process-Time usando un Response manual en cada ruta por separado, lo que vuelve el código repetitivo y fácil de romper.
 
 ---
@@ -45,9 +45,9 @@ Al revisar app_ia.py, la ruta tenía asteriscos extra (" */api/recurso* ") en ve
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de inyección de encabezados de rastreo
 
-* [x ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [x ] Encabezados `Content-Type: application/json` correctamente configurados.
+- [x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+- [x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+- [x] Encabezados `Content-Type: application/json` correctamente configurados.
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
