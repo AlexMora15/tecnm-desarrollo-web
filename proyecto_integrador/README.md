@@ -1,7 +1,7 @@
 # Proyecto Integrador · Sistema de Reporte Ciudadano
 
 **Curso:** Desarrollo de Aplicaciones Web (DAB-2201) · TecNM Cancún  
-**Equipo:** Pedro Pablo Pool Ché (`XxZoroxX10`) y Armando Chim Dominguez (`BrokeniGS`)  
+**Equipo:** Pedro Pablo Pool Ché (`XxZoroxX10`) y Armando Chim Dominguez (`BrokeniGS`) y Alejandro Mora San Juan ('AlexMora15')
 **Dominio:** Tablero → Tarea, adaptado a reportes ciudadanos (pendiente de confirmar con el docente)  
 **Repositorio:** https://github.com/XxZoroxX10/tecnm-desarrollo-web/tree/main/proyecto_integrador (historial importado de [ArmandoChimDominguez/Proyecto-Integrador_ReporteCiudadano_DesarrolloWeb](https://github.com/ArmandoChimDominguez/Proyecto-Integrador_ReporteCiudadano_DesarrolloWeb))  
 **Docente:** MCC. Iván Márquez Larios (`ijmarquezl`)
