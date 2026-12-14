@@ -1,0 +1,163 @@
+# Bitácora de Requerimientos y Auditoría IA — Sesión 32
+**Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
+**Tema:** Despliegue en la Nube (Render / Codespaces) y Env Vars  
+**Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
+**Track:** [ Python/FastAPI | PHP 8+ ]  
+
+---
+
+## 1. Fase 1: El Artesano (Dificultad Manual)
+*Reto:* Lector manual de variables de entorno .env  
+*Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:*
+> La principal dificultad fue entender cómo funcionan las variables de entorno y cómo utilizarlas sin exponer información importante de la aplicación. También se me complicó validar manualmente los datos, ya que tenía que revisar que las variables existieran y que sus valores fueran correctos.
+
+Me di cuenta de que hacerlo manualmente puede provocar errores, especialmente cuando faltan datos o se ingresan valores incorrectos. Por eso considero que utilizar herramientas como FastAPI facilita el trabajo y ayuda a evitar problemas.
+
+---
+
+## 2. Fase 2: El Científico (Ingeniería de Requerimientos C-R-E-O)
+
+### 2.1 Matriz de Especificación Formal (Contrato OpenAPI / DTO)
+| Elemento C-R-E-O | Definición Técnica |
+| :--- | :--- |
+| **Contexto (C)** | FastAPI 0.110+ (Python 3.10+) o PHP 8.2 con servidor embebido |
+| **Rol (R)** | Arquitecto de software senior especialista en APIs RESTful y Seguridad Web |
+| **Especificación (E)** | Configuración de despliegue continuo (CD) desde GitHub |
+| **Output (O)** | Solo código modular, esquemas Pydantic/DTO y códigos HTTP semánticos |
+
+### 2.2 Prompt Estructurado
+```text
+[Pega aquí el prompt formal que redactaste para la IA]
+Contexto:
+Estoy desarrollando una aplicación web utilizando
+Python y FastAPI como parte de una práctica escolar.
+
+Rol:
+Actúa como un desarrollador experto en APIs REST
+y seguridad web.
+
+Especificación:
+Necesito crear una API que permita consultar el
+estado del servidor y registrar información.
+
+La aplicación debe utilizar variables de entorno
+para guardar configuraciones importantes.
+
+También debe validar los datos recibidos y
+manejar correctamente los errores HTTP.
+
+La aplicación debe estar preparada para
+desplegarse en Render utilizando GitHub.
+
+Output:
+Genera código Python utilizando FastAPI y Pydantic.
+
+Incluye endpoints GET y POST, validación de datos,
+manejo de errores y respuestas en formato JSON.
+
+Utiliza códigos HTTP 200, 201, 400 y 422.
+```
+
+---
+
+## 3. Código Devuelto por el Modelo
+```python
+# Código devuelto por el LLM
+import os
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, Field
+
+app = FastAPI(
+    title="API Sesión 32",
+    description="Práctica de despliegue en la nube",
+    version="1.0"
+)
+
+# Variables de entorno
+APP_NAME = os.getenv("APP_NAME", "Mi API")
+APP_ENV = os.getenv("APP_ENV", "development")
+
+# Modelo de datos
+class Usuario(BaseModel):
+    nombre: str = Field(min_length=1)
+    edad: int = Field(gt=0)
+
+usuarios = []
+
+# Endpoint principal
+@app.get("/")
+def inicio():
+    return {
+        "mensaje": "API funcionando correctamente",
+        "aplicacion": APP_NAME
+    }
+
+# Verificar estado del servidor
+@app.get("/health")
+def verificar_estado():
+    return {
+        "status": "OK",
+        "entorno": APP_ENV
+    }
+
+# Registrar usuario
+@app.post("/usuarios", status_code=201)
+def crear_usuario(usuario: Usuario):
+
+    if any(
+        u["nombre"] == usuario.nombre
+        for u in usuarios
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El usuario ya existe"
+        )
+
+    nuevo_usuario = usuario.model_dump()
+    usuarios.append(nuevo_usuario)
+
+    return {
+        "mensaje": "Usuario creado correctamente",
+        "usuario": nuevo_usuario
+    }
+```
+
+---
+
+## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
+*Pruebas ejecutadas:* Pruebas de disponibilidad pública de endpoint en la nube
+
+* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+* [ ] Encabezados `Content-Type: application/json` correctamente configurados.
+==============================================================================
+VERIFICACIÓN DEL RESULTADO · 1 casos · app.py
+==============================================================================
+✅ 01. La configuración no secreta se expone
+------------------------------------------------------------------------------
+RESULTADO: 1/1 casos correctos. ¡Resultado logrado!
+✅ La configuración obligatoria falla rápido
+------------------------------------------------------------------------------
+RESULTADO: 1/1 comprobaciones correctas. ¡Resultado logrado!
+✅ Variables documentadas
+✅ .env fuera del repositorio
+------------------------------------------------------------------------------
+RESULTADO: 2/2 comprobaciones correctas. ¡Resultado logrado!
+
+
+### Reporte Crítico
+*¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
+> Al revisar el código generado por la inteligencia artificial, identifiqué que era importante manejar correctamente los errores cuando un usuario envía información incorrecta.
+
+Uno de los problemas que pueden presentarse es no utilizar el código HTTP adecuado. Por ejemplo, cuando los datos enviados no cumplen con las validaciones, la API debe responder con un error 422 Unprocessable Entity, en lugar de devolver un error general 500.
+
+Para solucionar esto, utilicé Pydantic, que permite validar automáticamente los datos recibidos. También agregué una validación para evitar registrar usuarios con nombres repetidos, utilizando el código 400 Bad Request.
+
+En cuanto a la seguridad, aprendí que no se deben escribir contraseñas ni claves directamente en el código. Lo correcto es utilizar variables de entorno y configurarlas en Render.
+
+Esta actividad me ayudó a comprender que la inteligencia artificial puede generar código útil, pero es necesario revisarlo porque puede omitir validaciones o aspectos importantes de seguridad.
+
+---
+**Firma digital:** [AlexMora15]
