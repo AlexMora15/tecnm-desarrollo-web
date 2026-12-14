@@ -89,8 +89,10 @@ def procesar_recurso(payload: PayloadRequest):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de captura de errores sin crashing (HTTP 500)
 
-espuesta Servidor: HTTP 200 - {'status': 'success', 'mensaje': 'Procesado: Prueba Test Harness'}
+
+Respuesta Servidor: HTTP 200 - {'status': 'success', 'mensaje': 'Procesado: Prueba Test Harness'}
 PASO ✅ - Test Harness HTTP ejecutado con exito.
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > Al revisar app_ia.py, noté que el @app.exception_handler(HTTPException) captura bien las excepciones HTTP lanzadas en los endpoints (como el 400 Bad Request), pero por sí solo no atrapa errores de validación de esquema (RequestValidationError, que siguen devolviendo el formato por defecto de FastAPI en 422) ni excepciones generales no previstas (Exception), que podrían exponer trazas o devolver un 500 sin formato controlado. Además, en app_artesano.py la ruta tenía asteriscos extra (" */api/recurso* "), así que se dejó limpia como "/api/recurso" en app_ia.py asegurando respuestas JSON consistentes.
