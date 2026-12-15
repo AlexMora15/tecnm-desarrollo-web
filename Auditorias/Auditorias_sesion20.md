@@ -124,6 +124,15 @@ def panel(admin: dict = Depends(require_admin)):
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
 
+  === AUDITORÍA CRÍTICA WEB: SESIÓN 20 ===
+
+[Prueba 1] Sin Token    -> HTTP 401 - Detalle: Token de autenticación faltante o con formato inválido
+[Prueba 2] Rol Usuario  -> HTTP 403 - Detalle: No tienes permisos suficientes (Se requiere rol: admin)
+[Prueba 3] Rol Admin    -> HTTP 200 - Respuesta: {'status': 'success', 'mensaje': 'Procesado exitosamente por (admin): Dato crítico de administrador'}
+
+PASO ✅ - Test Harness de Seguridad (Autenticación y RBAC) ejecutado con éxito.
+
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > La IA al principio la regó: me ponía 403 cuando ni siquiera mandaba token, y eso debe ser 401 porque ni siquiera sabe quién soy. Y cuando metía un token todo chueco se le caía con 500. Lo que hice fue ponerle el try/except para que si el token está mal mande 401, y solo mandar 403 cuando sí estoy logueado pero no soy admin. También le quité que comparara la contraseña así nomas y le puse lo del hash con bcrypt porque si no cualquiera la podía ver.
