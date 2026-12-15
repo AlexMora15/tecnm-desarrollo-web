@@ -87,6 +87,29 @@ def procesar_recurso(payload: PayloadRequest):
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
 
+  === Evaluando app_artesano en http://127.0.0.1:8033 ===
+Entrada: 'hola normal'                       -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: hola normal'}
+Entrada: "<script>alert('xss')</script>"     -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: alert(&#39;xss&#39;)'}
+Entrada: '<img src="x" onerror="alert(1)">'  -> HTTP 400 | Respuesta: {'detail': 'Dato vacio'}
+Entrada: '<svg onload=alert(1)>texto</svg>'  -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: texto'}
+Entrada: 'javascript:alert(1)'               -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: alert(1)'}
+Entrada: {} (falta 'dato')           -> HTTP 422 | Respuesta: {'detail': [{'type': 'missing', 'loc': ['body', 'dato'], 'msg': 'Field required', 'input': {}}]}
+✅ [app_artesano] Prueba exitosa.
+
+=== Evaluando app_ia en http://127.0.0.1:8034 ===
+Entrada: 'hola normal'                       -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: hola normal'}
+Entrada: "<script>alert('xss')</script>"     -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: alert(&#x27;xss&#x27;)'}
+Entrada: '<img src="x" onerror="alert(1)">'  -> HTTP 400 | Respuesta: {'detail': 'Dato vacio'}
+Entrada: '<svg onload=alert(1)>texto</svg>'  -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: texto'}
+Entrada: 'javascript:alert(1)'               -> HTTP 200 | Respuesta: {'status': 'success', 'mensaje': 'Procesado: alert(1)'}
+Entrada: {} (falta 'dato')           -> HTTP 422 | Respuesta: {'detail': [{'type': 'missing', 'loc': ['body', 'dato'], 'msg': 'Field required', 'input': {}}]}
+✅ [app_ia] Prueba exitosa.
+
+✅ PRUEBA EXITOSA — Resumen de auditoría Fase 3:
+✅ [x] Respuestas semánticas correctas (200 OK, 400 Bad Request, 422 Unprocessable Entity).
+✅ [x] No existen respuestas HTTP 500 Internal Server Error capturadas.
+✅ [x] Encabezados Content-Type: application/json correctamente configurados.
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > Al correr las pruebas automáticas vi que la IA sí bloqueó bien <script>alert('xss')</script> y <img src="x" onerror="alert(1)"> regresando un 400 Bad Request, pero tuvo una falla con javascript:alert(1): nada más le borró la palabra javascript: y dejó pasar alert(1) con un 200 OK como si fuera texto normal, en lugar de rechazar el intento de inyección con un 400 Bad Request. También faltó que cuando detecte patrones maliciosos rechace directo la petición (400 o 422) en vez de recortar el texto y procesarlo a medias. Para corregirlo, en lugar de solo borrar el esquema javascript:, se debe validar si el texto contiene patrones de inyección antes de limpiar y lanzar directamente un HTTPException(status_code=400, detail="Payload malicioso detectado")
