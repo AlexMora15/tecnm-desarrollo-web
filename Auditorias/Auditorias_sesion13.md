@@ -2,8 +2,8 @@
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
 **Tema:** Manejo de Sesiones Stateful vs Stateless Tokens  
 **Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
-**Estudiante:** [Nombre Completo]  
-**Matrícula:** [No. de Control]  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
@@ -11,7 +11,7 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Simulador de tabla de sesiones en memoria  
 *Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:*
-> 
+> Manejar sesiones a mano obliga a llevar el control de session_id, caducidad (TTL) y borrado/revocación en memoria sin dejar sesiones zombis ni provocar errores 500, además de validar que los campos de entrada no vengan vacíos (400) y no mezclar esa lógica con los endpoints.
 
 ---
 
@@ -28,121 +28,149 @@
 ### 2.2 Prompt Estructurado
 ```text
 [Pega aquí el prompt formal que redactaste para la IA]
-%%writefile app.py
-import secrets
-from fastapi import FastAPI, Response, Cookie, HTTPException
-from pydantic import BaseModel
+Actúa como progamador especialista en APIs RESTful y Seguridad Web usando FastAPI y Pydantic.
+Implementa en `app_ia.py` el manejo de sesiones stateful (tabla en memoria con TTL y cookie HttpOnly, permitiendo expiración y revocación/logout) y stateless con JWT (con `exp` y lista de tokens revocados devolviendo `401` si expiraron o fueron revocados).
+Mantén `POST /api/recurso` respondiendo `200` con dato válido y `400` si el dato está vacío.
+Responde únicamente con código limpio y modular.
 
-app = FastAPI(title="Tu flujo de sesión se verá así")
-
-usuarios = {"ana": "secreta"}
-sesiones = {}
-
-
-class Login(BaseModel):
-    usuario: str
-    password: str
-
-
-@app.post("/api/login")
-def login(datos: Login, response: Response):
-    if usuarios.get(datos.usuario) != datos.password:
-        raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
-
-    sid = secrets.token_hex(16)
-    sesiones[sid] = datos.usuario
-
-    response.set_cookie(
-        key="session_id",
-        value=sid,
-        httponly=True,
-        samesite="lax",
-        path="/"
-    )
-    return {"mensaje": "sesión iniciada"}
-
-
-@app.get("/api/perfil")
-def perfil(session_id: str = Cookie(None)):
-    if session_id not in sesiones:
-        raise HTTPException(status_code=401, detail="No hay sesión activa")
-
-    return {"usuario": sesiones[session_id]}
-
-
-@app.post("/api/logout")
-def logout(response: Response, session_id: str = Cookie(None)):
-    sesiones.pop(session_id, None)
-    response.delete_cookie(key="session_id", path="/")
-    return Response(status_code=204)
 ```
 
 ---
 
 ## 3. Código Devuelto por el Modelo
 ```python
-# Código devuelto por el LLM
-%%writefile app.py
-import secrets
-from fastapi import FastAPI, Response, Cookie, HTTPException
+import time
+import uuid
+from fastapi import Cookie, FastAPI, Header, HTTPException, Response, status
+from jose import JWTError, jwt
 from pydantic import BaseModel
 
-app = FastAPI(title="Tu flujo de sesión se verá así")
+app = FastAPI(title="API IA - Stateful vs Stateless")
 
-usuarios = {"ana": "secreta"}
-sesiones = {}
+SECRET_KEY = "clave-secreta-laboratorio-sesion13"
+ALGORITHM = "HS256"
+
+SESIONES_STATEFUL: dict[str, dict] = {}
+TOKENS_REVOCADOS: set[str] = set()
 
 
-class Login(BaseModel):
+class PayloadRequest(BaseModel):
+    dato: str
+
+
+class LoginRequest(BaseModel):
     usuario: str
-    password: str
+    ttl_segundos: int = 300
 
 
-@app.post("/api/login")
-def login(datos: Login, response: Response):
-    if usuarios.get(datos.usuario) != datos.password:
-        raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
-
-    sid = secrets.token_hex(16)
-    sesiones[sid] = datos.usuario
-
-    response.set_cookie(
-        key="session_id",
-        value=sid,
-        httponly=True,
-        samesite="lax",
-        path="/"
+def _decodificar_jwt_estricto(token: str) -> dict:
+    return jwt.decode(
+        token,
+        SECRET_KEY,
+        algorithms=[ALGORITHM],
+        options={"leeway": 0},
     )
-    return {"mensaje": "sesión iniciada"}
 
 
-@app.get("/api/perfil")
-def perfil(session_id: str = Cookie(None)):
-    if session_id not in sesiones:
-        raise HTTPException(status_code=401, detail="No hay sesión activa")
+@app.post("/api/cookie/login", status_code=status.HTTP_201_CREATED)
+def login_stateful_cookie(req: LoginRequest, response: Response):
+    if not req.usuario.strip():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Usuario vacio")
+    session_id = str(uuid.uuid4())
+    ttl = max(1, req.ttl_segundos)
+    SESIONES_STATEFUL[session_id] = {
+        "usuario": req.usuario.strip(),
+        "expira_en": time.time() + ttl,
+    }
+    response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=ttl)
+    return {"modo": "stateful", "session_id": session_id, "usuario": req.usuario.strip()}
 
-    return {"usuario": sesiones[session_id]}
+
+@app.get("/api/cookie/perfil")
+def perfil_stateful_cookie(session_id: str | None = Cookie(default=None)):
+    if not session_id or session_id not in SESIONES_STATEFUL:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sesion invalida o revocada")
+    sesion = SESIONES_STATEFUL[session_id]
+    if time.time() > sesion["expira_en"]:
+        del SESIONES_STATEFUL[session_id]
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sesion expirada")
+    return {"modo": "stateful", "usuario": sesion["usuario"], "activa": True}
 
 
-@app.post("/api/logout")
-def logout(response: Response, session_id: str = Cookie(None)):
-    sesiones.pop(session_id, None)
-    response.delete_cookie(key="session_id", path="/")
-    return Response(status_code=204)
+@app.post("/api/cookie/logout")
+def logout_stateful_cookie(response: Response, session_id: str | None = Cookie(default=None)):
+    if session_id and session_id in SESIONES_STATEFUL:
+        del SESIONES_STATEFUL[session_id]
+    response.delete_cookie("session_id")
+    return {"modo": "stateful", "status": "revoked"}
+
+
+@app.post("/api/jwt/login", status_code=status.HTTP_201_CREATED)
+def login_stateless_jwt(req: LoginRequest):
+    if not req.usuario.strip():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Usuario vacio")
+    ttl = max(1, req.ttl_segundos)
+    exp = int(time.time()) + ttl
+    payload = {
+        "sub": req.usuario.strip(),
+        "jti": str(uuid.uuid4()),
+        "exp": exp,
+    }
+    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    return {"modo": "stateless", "access_token": token, "token_type": "bearer"}
+
+
+@app.get("/api/jwt/perfil")
+def perfil_stateless_jwt(authorization: str = Header(default="")):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Falta token Bearer")
+    token = authorization.removeprefix("Bearer ").strip()
+    if token in TOKENS_REVOCADOS:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token revocado")
+    try:
+        claims = _decodificar_jwt_estricto(token)
+    except JWTError as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalido o expirado") from exc
+    return {"modo": "stateless", "usuario": claims["sub"], "activa": True}
+
+
+@app.post("/api/jwt/revoke")
+def revocar_stateless_jwt(authorization: str = Header(default="")):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Falta token Bearer")
+    token = authorization.removeprefix("Bearer ").strip()
+    TOKENS_REVOCADOS.add(token)
+    return {"modo": "stateless", "status": "revoked"}
+
+
+@app.post("/api/recurso")
+def procesar_recurso(payload: PayloadRequest, authorization: str | None = Header(default=None)):
+    if not payload.dato.strip():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Dato vacio")
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ").strip()
+        if token in TOKENS_REVOCADOS:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token revocado")
+        try:
+            _decodificar_jwt_estricto(token)
+        except JWTError as exc:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expirado o invalido") from exc
+    return {"status": "success", "mensaje": f"Procesado: {payload.dato}"}
+
 ```
 
 ---
 
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de expiración y revocación de sesión
+✅ Prueba 1: Códigos HTTP (200, 400, 422) y Content-Type: application/json
+✅ Prueba 2: Expiración y revocación Stateful (401)
+✅ Prueba 3: Expiración y revocación Stateless JWT (401)
+RESULTADO: Todo pasó sin errores 500.
 
-* [x ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [ x] Encabezados `Content-Type: application/json` correctamente configurados.
-x
-### Reporte Crítico
+## Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
-> a IA no validó si alguien intenta registrar dos veces el mismo libro o si manda un título con puros espacios en blanco (omitía devolver un error 400 Bad Request o 409 Conflict para duplicados). Además, al revisar el ciclo de vida de la dependencia tuve que asegurarme de que get_repositorio() devolviera una instancia única (repo_memoria) creada fuera de la función, ya que si se instanciaba adentro se reiniciaba la lista en cada petición y fallaba la prueba de conservar el estado entre el POST y el GET.
+> La IA no contemplaba de entrada la revocación de tokens JWT stateless ni el margen de tolerancia (leeway) al validar exp en pruebas rápidas, además de que exigir token en /api/recurso rompía la prueba base sin cabecera; lo corregí agregando TOKENS_REVOCADOS (401 al revocar), options={"leeway": 0} en jwt.decode y haciendo opcional el Header en /api/recurso.
 
 ---
-**Firma digital:** [Usuario de GitHub]
+**Firma digital:** [AlexMora15]
