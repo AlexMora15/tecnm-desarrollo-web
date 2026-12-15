@@ -162,6 +162,7 @@ def procesar_recurso(payload: PayloadRequest, authorization: str | None = Header
 ---
 
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
+
 *Pruebas ejecutadas:* Pruebas de expiración y revocación de sesión
 ✅ Prueba 1: Códigos HTTP (200, 400, 422) y Content-Type: application/json
 ✅ Prueba 2: Expiración y revocación Stateful (401)
