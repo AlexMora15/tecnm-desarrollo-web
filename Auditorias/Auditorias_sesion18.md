@@ -159,6 +159,24 @@ def procesar_recurso(payload: PayloadRequest, request: Request):
 * [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [ x] Encabezados `Content-Type: application/json` correctamente configurados.
 
+
+==================== AUDITORÍA FASE 3: API Artesano ====================
+✅ 422 Unprocessable Entity | Content-Type: application/json
+✅ 400 Bad Request | Content-Type: application/json
+✅ Ráfaga probada -> 200 OK: 4 | 429 Too Many Requests: 4 | Sin errores 500 | Content-Type JSON correcto
+Esperando 11s a que venza la ventana de tiempo...
+✅ Recuperación tras ventana: 200 | {'status': 'success', 'mensaje': 'Procesado: despues-ventana'}
+
+==================== AUDITORÍA FASE 3: API IA ====================
+✅ 422 Unprocessable Entity | Content-Type: application/json
+✅ 400 Bad Request | Content-Type: application/json
+✅ Ráfaga probada -> 200 OK: 4 | 429 Too Many Requests: 4 | Sin errores 500 | Content-Type JSON correcto
+Esperando 11s a que venza la ventana de tiempo...
+✅ Recuperación tras ventana: 200 | {'status': 'success', 'mensaje': 'Procesado: despues-ventana', 'remaining': 4}
+
+✅ TODAS LAS PRUEBAS DE FASE 3 PASARON CORRECTAMENTE.
+
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > En la primera versión de la IA, cuando una IP ya no tenía peticiones recientes, su entrada vacía se quedaba guardada en el diccionario en lugar de borrarse, lo que a la larga gastaría memoria RAM si entran muchas IPs diferentes. Además, si alguien manda un encabezado X-Forwarded-For falso cuando no hay un proxy real delante, podría hacerse pasar por otra IP para saltarse el límite. Lo corregimos agregando del _ventanas_ip[ip] para limpiar la memoria cuando la cola queda vacía y revisando con las pruebas de ráfaga que los códigos 429 y 200 salieran bien.
