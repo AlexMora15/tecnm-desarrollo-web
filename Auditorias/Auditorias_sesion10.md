@@ -2,8 +2,8 @@
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
 **Tema:** Hito 1: Mock API RESTful con OpenAPI y Validation Harness  
 **Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
-**Estudiante:** [Nombre Completo]  
-**Matrícula:** [No. de Control]  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
@@ -149,6 +149,35 @@ app.include_router(router)
 * [ x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [ x] Encabezados `Content-Type: application/json` correctamente configurados.
+* FASE 3: EL AUDITOR
+Bateria de pruebas de penetracion y estres de datos
+==================================================
+
+Probando API: Artesano
+Dato correcto: 200 - EXITOSO
+Dato vacio: 400 - EXITOSO
+Solo espacios: 400 - EXITOSO
+Texto corto: 400 - EXITOSO
+Dato incorrecto: 422 - EXITOSO
+Sin dato: 422 - EXITOSO
+
+Probando API: Cientifico
+Dato correcto: 200 - EXITOSO
+Dato vacio: 422 - EXITOSO
+Solo espacios: 400 - EXITOSO
+Texto corto: 400 - EXITOSO
+Dato incorrecto: 422 - EXITOSO
+Sin dato: 422 - EXITOSO
+
+==================================================
+RESULTADOS FINALES
+==================================================
+1. Respuestas HTTP correctas: ✅ EXITOSO
+2. Sin errores HTTP 500: ✅ EXITOSO
+3. Content-Type application/json: ✅ EXITOSO
+
+✅ AUDITORIA COMPLETADA EXITOSAMENTE
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
