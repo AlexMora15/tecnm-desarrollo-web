@@ -2,8 +2,8 @@
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
 **Tema:** Autenticación Stateless con JSON Web Tokens (JWT)  
 **Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
-**Estudiante:** [Nombre Completo]  
-**Matrícula:** [No. de Control]  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
@@ -99,6 +99,11 @@ def obtener_perfil(payload: dict = Depends(verificar_token)):
 * [x ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [ x] Encabezados `Content-Type: application/json` correctamente configurados.
+
+  ✅ Prueba 1: Códigos semánticos (201, 200, 401 token alterado, 400, 422) OK
+✅ Prueba 2: Sin errores HTTP 500 no capturados OK
+✅ Prueba 3: Content-Type: application/json verificado OK
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
