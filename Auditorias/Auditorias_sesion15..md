@@ -100,7 +100,7 @@ def obtener_perfil(payload: dict = Depends(verificar_token)):
 * [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [ x] Encabezados `Content-Type: application/json` correctamente configurados.
 
-  ✅ Prueba 1: Códigos semánticos (201, 200, 401 token alterado, 400, 422) OK
+✅ Prueba 1: Códigos semánticos (201, 200, 401 token alterado, 400, 422) OK
 ✅ Prueba 2: Sin errores HTTP 500 no capturados OK
 ✅ Prueba 3: Content-Type: application/json verificado OK
 
