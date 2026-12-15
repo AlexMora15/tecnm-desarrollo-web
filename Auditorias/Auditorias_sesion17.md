@@ -106,6 +106,22 @@ def procesar_recurso(
 * [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
 
+  === AUDITORIA CRITICA WEB: SESION 17 ===
+
+Prueba Acceso Denegado (User): HTTP 403 - {'detail': 'Acceso denegado: Se requiere rol de Admin'}
+Prueba Acceso Autorizado (Admin): HTTP 200 - {'status': 'success', 'mensaje': 'Procesado por Admin: Prueba Valida'}
+
+PASO ✅ - Test Harness HTTP ejecutado con exito para ambos escenarios.
+
+=== AUDITORIA CRITICA WEB (CIENTIFICO): SESION 17 ===
+
+Prueba Sin Token: HTTP 401 - {'detail': 'Token de autorizacion ausente o invalido'}
+Prueba Rol Insuficiente: HTTP 403 - {'detail': 'Acceso denegado: Se requiere rol de admin'}
+Prueba Acceso Exitoso: HTTP 200 - {'status': 'success', 'mensaje': 'Procesado por admin_user (admin): Dato Secreto'}
+
+PASO ✅ - Test Harness de app_ia.py ejecutado con exito total para todos los roles.
+
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > Al probar app_ia.py con las pruebas (401 sin token, 403 con rol user y 200 con admin), vi que la IA puso tokens falsos fijos ("token_admin_valido" y "token_user_valido") en vez de validar un JWT real con firma y expiración, y tampoco puso WWW-Authenticate: Bearer cuando regresa 401. Lo que toca corregir para que quede bien en serio es decodificar un JWT firmado y revisar su exp antes de confiar en el rol, además de agregar headers={"WWW-Authenticate": "Bearer"} en los 401 y dejar VerificadorRol como dependencia para cortar con 403 si no alcanza el rol.
