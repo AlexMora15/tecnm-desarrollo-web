@@ -2,8 +2,8 @@
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
 **Tema:** Hashing Seguro de Contraseñas (Bcrypt / Argon2)  
 **Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
-**Estudiante:** [Nombre Completo]  
-**Matrícula:** [No. de Control]  
+**Estudiante:** [Alejandro Mora San Juan]  
+**Matrícula:** [23531081]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
@@ -78,6 +78,16 @@ def login(datos: Usuario):
 * [ x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
 * [x ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
+
+  ==============================================================================
+VERIFICACIÓN DEL RESULTADO · 3 casos · app.py
+==============================================================================
+✅ 01. El registro responde sin filtrar la contraseña
+✅ 02. El login correcto autentica
+✅ 03. La contraseña incorrecta se rechaza
+------------------------------------------------------------------------------
+RESULTADO: 3/3 casos correctos. ¡Resultado logrado!
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
