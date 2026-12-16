@@ -179,9 +179,18 @@ async def procesar_recurso(entrada: EntradaDato):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* Pruebas de recuperación ante desconexión de DB
 
-* [ x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
-* [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
-* [ x] Encabezados `Content-Type: application/json` correctamente configurados.
+* [ ] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [ ] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
+* [ ] Encabezados `Content-Type: application/json` correctamente configurados.
+      
+      === AUDITORIA CRITICA WEB: SESION 21 ===
+
+[✅] Respuestas semánticas correctas (200 OK, 400 Bad Request, 422 Unprocessable).
+[✅] No existen respuestas HTTP 500 Internal Server Error no capturadas (devolvió 503 controlado).
+[✅] Encabezados Content-Type: application/json correctamente configurados.
+
+PASO ✅ - Auditoría completa de Fase 3 aprobada sin errores.
+
 
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
