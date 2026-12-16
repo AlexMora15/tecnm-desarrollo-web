@@ -56,6 +56,15 @@ response.set_cookie(
 * [ x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x ] Encabezados `Content-Type: application/json` correctamente configurados.
 
+  === AUDITORIA CRITICA WEB: SESION 29 ===
+
+[✅] Respuestas semánticas correctas (200 OK, 400 Bad Request, 422 Unprocessable).
+[✅] Sin errores HTTP 500 no capturados y petición entre sitios rechazada (403 Forbidden).
+[✅] Encabezados Content-Type: application/json correctamente configurados.
+
+PASO ✅ - Auditoría Sesión 29 ejecutada con éxito.
+
+
 ### Reporte Crítico
 *¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
 > La versión inicial no validaba adecuadamente el token CSRF ni utilizaba cookies con atributos de seguridad. La corrección consistió en verificar el token recibido y configurar las cookies con las opciones HttpOnly, Secure y SameSite=Lax para reducir el riesgo de ataques CSRF.
